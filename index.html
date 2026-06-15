@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -107,9 +107,6 @@
 
         .settings-title { font-size: clamp(26px, 5vw, 40px); font-weight: 900; margin-bottom: 25px; margin-top: 20px; color: #fff; text-align: center; text-transform: uppercase; letter-spacing: 2px; flex-shrink: 0; }
         
-        #secret-trigger { cursor: pointer; transition: color 0.3s ease, text-shadow 0.3s ease; }
-        #secret-trigger:hover { color: var(--accent-danger); text-shadow: 0 0 15px var(--accent-danger); }
-
         .settings-wrapper { width: 100%; max-width: 1000px; display: flex; flex-direction: column; flex: 1; overflow: hidden; padding: 0 20px 20px 20px; }
         .settings-sections-container { flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 5px; -webkit-overflow-scrolling: touch; padding-bottom: 30px; }
         
@@ -183,7 +180,7 @@
         .author-name { font-size: 26px; font-weight: 900; margin-bottom: 5px; }
         .author-role { font-size: 12px; font-weight: 800; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1px; }
 
-        /* СПІЛЬНИЙ ЛЕЙАУТ ДЛЯ ГРИ (Колесо та Кубики) */
+        /* СПІЛЬНИЙ ЛЕЙАУТ ДЛЯ ГРИ (Косело та Кубики) */
         .game-layout { display: flex; gap: 30px; justify-content: center; align-items: stretch; width: 100%; max-width: 1400px; padding: 20px; height: 100vh; }
         .side-panel, .list-section { width: 100%; max-width: 300px; padding: 20px; display: flex; flex-direction: column; gap: 15px; height: clamp(500px, 80vh, 800px); align-self: center; }
         .panel-title { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 800; color: var(--accent-2); text-transform: uppercase; letter-spacing: 2px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; margin-bottom: 5px; }
@@ -271,15 +268,13 @@
             background: rgba(0,0,0,0.3); border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);
         }
         .secret-dice-dot {
-            width: 18px; height: 18px; border-radius: 4px; cursor: pointer;
-            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), outline 0.2s;
+            width: 18px; height: 18px; border-radius: 50%; cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s, box-shadow 0.2s;
             box-shadow: 0 0 5px rgba(0,0,0,0.5); position: relative;
-            outline: 2px solid transparent;
-            outline-offset: 2px;
         }
         .secret-dice-dot:hover { transform: scale(1.3); }
         .secret-dice-dot.banned {
-            outline: 2px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3), 0 0 5px rgba(0,0,0,0.5);
         }
 
         /* -----------------------
@@ -409,13 +404,13 @@
         }
     </style>
 </head>
-<body>
+<body class="protected-selection">
     <div id="bg-layer"><div class="bg-gradient bg-spin" id="bg-grad"></div></div>
     <canvas id="particles-bg"></canvas>
 
     <div class="lang-switcher">
-        <button class="lang-btn btn-click" onclick="setLang('uk')">UK</button>
-        <button class="lang-btn active btn-click" onclick="setLang('en')">EN</button>
+        <button class="lang-btn active btn-click" onclick="setLang('uk')">UK</button>
+        <button class="lang-btn btn-click" onclick="setLang('en')">EN</button>
         <button class="lang-btn btn-click" onclick="setLang('ru')">RU</button>
     </div>
 
@@ -503,9 +498,7 @@
             
             <div class="center-section">
                 <div class="dice-display-area">
-                    <div class="dice-container" id="dice-container">
-                        </div>
-                    
+                    <div class="dice-container" id="dice-container"></div>
                     <div class="mega-dice-row" id="megaDiceRow" style="display: none;"></div>
                 </div>
                 
@@ -516,8 +509,7 @@
                 <button class="btn-action btn-roll btn-click" id="roll-btn" data-i18n="btn_roll">КИДАТИ</button>
                 <button class="btn-mega btn-click" id="btn-mega-roll" onclick="doMegaRoll()">⚡ MEGA ROLL ⚡</button>
                 
-                <div class="secret-dice-palette" id="secret-dice-palette">
-                    </div>
+                <div class="secret-dice-palette" id="secret-dice-palette"></div>
             </div>
             
             <div class="list-section glass-panel">
@@ -529,6 +521,12 @@
                     <div class="tr-item" data-c="blue"><div class="tr-sq blue"></div><div class="tr-info"><span class="tr-color" data-i18n="col_blue">Синий</span><span class="tr-trade" data-i18n="tr_last">Last Offer</span></div></div>
                     <div class="tr-item" data-c="red"><div class="tr-sq red"></div><div class="tr-info"><span class="tr-color" data-i18n="col_red">Красный</span><span class="tr-trade" data-i18n="tr_fail">Fail Trade</span></div></div>
                     <div class="tr-item" data-c="yellow"><div class="tr-sq yellow"></div><div class="tr-info"><span class="tr-color" data-i18n="col_yellow">Желтый</span><span class="tr-trade" data-i18n="tr_deal">Deal?</span></div></div>
+                </div>
+
+                <div class="panel-title" data-i18n="panel_dice_settings" style="margin-top: 10px;">⚙️ Налаштування Кубиків</div>
+                <div>
+                    <span class="settings-label"><span data-i18n="set_dice_count">Кількість кубиків:</span> <span id="val-dice-count" class="slider-value">3</span></span>
+                    <input type="range" id="set-dice-count" min="1" max="6" value="3" step="1" class="btn-click">
                 </div>
             </div>
         </div>
@@ -543,12 +541,9 @@
             <div class="settings-tabs-nav" id="settings-tabs-nav">
                 <button class="tab-btn active btn-click" onclick="openTab('sec-templates', this)" data-i18n="tab_templates">🎨 Шаблони</button>
                 <button class="tab-btn btn-click" onclick="openTab('sec-game', this)" data-i18n="tab_game">🎮 Колесо</button>
-                <button class="tab-btn btn-click" onclick="openTab('sec-dice', this)" data-i18n="tab_dice">🎲 Кубики</button>
                 <button class="tab-btn btn-click" onclick="openTab('sec-visuals', this)" data-i18n="tab_visuals">✨ Вигляд</button>
                 <button class="tab-btn btn-click" onclick="openTab('sec-physics', this)" data-i18n="tab_physics">🌀 Фізика</button>
                 <button class="tab-btn btn-click" onclick="openTab('sec-audio', this)" data-i18n="tab_audio">🔊 Звук</button>
-                
-                <button class="tab-btn btn-click admin-tab" id="tab-nav-protect" style="display: none; color: var(--accent-danger);" onclick="openTab('sec-protect', this)">🔒 Захист</button>
             </div>
 
             <div class="settings-sections-container" id="settings-sections-container">
@@ -593,47 +588,6 @@
                             <div>
                                 <span class="settings-label"><span data-i18n="set_time">Час обертання:</span> <span id="val-time" class="slider-value">5</span> <span data-i18n="sec">сек</span></span>
                                 <input type="range" id="set-time" min="2" max="15" value="5" step="1">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="settings-section" id="sec-dice">
-                    <button class="accordion-btn btn-click" onclick="toggleAccordion('sec-dice', this)" data-i18n="tab_dice">🎲 Кубики</button>
-                    <div class="settings-content">
-                        <div class="settings-column" style="max-width: 500px;">
-                            <div>
-                                <span class="settings-label"><span data-i18n="set_dice_count">Кількість кубиків:</span> <span id="val-dice-count" class="slider-value">3</span></span>
-                                <input type="range" id="set-dice-count" min="1" max="6" value="3" step="1" class="btn-click">
-                            </div>
-                            <hr style="border:0; border-top:1px solid rgba(255,255,255,0.05); margin: 10px 0;">
-                            <div>
-                                <span class="settings-label"><span data-i18n="set_dice_time">Час кидка:</span> <span id="val-dice-time" class="slider-value">1.5</span> <span data-i18n="sec">сек</span></span>
-                                <input type="range" id="set-dice-time" min="0.5" max="4" value="1.5" step="0.5" class="btn-click">
-                            </div>
-                            <hr style="border:0; border-top:1px solid rgba(255,255,255,0.05); margin: 10px 0;">
-                            
-                            <div class="settings-row">
-                                <div>
-                                    <span class="settings-label" data-i18n="set_roll_autoclose">Авто-закриття звичайного кидка</span>
-                                </div>
-                                <label class="toggle-switch"><input type="checkbox" id="set-roll-autoclose" class="btn-click"><span class="slider-toggle"></span></label>
-                            </div>
-                            <div>
-                                <span class="settings-label"><span data-i18n="set_roll_autoclose_time">Затримка закриття:</span> <span id="val-roll-autoclose-time" class="slider-value">2</span> <span data-i18n="sec">сек</span></span>
-                                <input type="range" id="set-roll-autoclose-time" min="0.5" max="4" value="2" step="0.5" class="btn-click">
-                            </div>
-                            <hr style="border:0; border-top:1px solid rgba(255,255,255,0.05); margin: 10px 0;">
-                            
-                            <div class="settings-row">
-                                <div>
-                                    <span class="settings-label" data-i18n="set_mega_autoclose">Авто-закриття Mega Roll</span>
-                                </div>
-                                <label class="toggle-switch"><input type="checkbox" id="set-mega-autoclose" class="btn-click"><span class="slider-toggle"></span></label>
-                            </div>
-                            <div>
-                                <span class="settings-label"><span data-i18n="set_mega_autoclose_time">Затримка закриття:</span> <span id="val-mega-autoclose-time" class="slider-value">2.5</span> <span data-i18n="sec">сек</span></span>
-                                <input type="range" id="set-mega-autoclose-time" min="0.5" max="4" value="2.5" step="0.5" class="btn-click">
                             </div>
                         </div>
                     </div>
@@ -772,46 +726,15 @@
                             <div>
                                 <span class="settings-label" data-i18n="set_sound">Звуковий пакет:</span>
                                 <select id="set-sound" class="custom-select btn-click">
-                                    <option value="soft" data-i18n="opt_sd_soft">М'який (Chill)</option>
                                     <option value="classic" data-i18n="opt_sd_classic">Класика (Пік-пік)</option>
                                     <option value="arcade" data-i18n="opt_sd_arcade">Аркада (8-bit)</option>
+                                    <option value="soft" data-i18n="opt_sd_soft">М'який (Chill)</option>
                                     <option value="casino" data-i18n="opt_sd_casino">Казино (Тріскачка)</option>
                                     <option value="cyberpunk" data-i18n="opt_sd_cyber">Кіберпанк (Синт)</option>
                                     <option value="magic" data-i18n="opt_sd_magic">Магия (Дзвін)</option>
                                     <option value="drum" data-i18n="opt_sd_drum">Барабан</option>
                                     <option value="bass" data-i18n="opt_sd_bass">Глибокий Бас</option>
                                 </select>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="settings-section" id="sec-protect" style="display: none;">
-                    <button class="accordion-btn btn-click admin-tab" style="display: none; color: var(--accent-danger);" id="accordion-btn-protect" onclick="toggleAccordion('sec-protect', this)">🔒 Захист</button>
-                    <div class="settings-content" style="border-color: var(--accent-danger);">
-                        <div class="settings-column" style="max-width: 500px;">
-                            <div class="settings-row">
-                                <div>
-                                    <span class="settings-label" data-i18n="set_protect">Захист коду додатка</span>
-                                    <div style="font-size:11px; color:rgba(255,255,255,0.5); font-weight:600;" data-i18n="set_protect_desc">Повністю блокує копіювання, виділення та гарячі клавіші</div>
-                                </div>
-                                <label class="toggle-switch"><input type="checkbox" id="set-protect" class="btn-click"><span class="slider-toggle"></span></label>
-                            </div>
-                            <hr style="border:0; border-top:1px solid rgba(255,255,255,0.05); margin: 10px 0;">
-                            <div class="settings-row">
-                                <div>
-                                    <span class="settings-label" data-i18n="set_contextBlock">Блокування правої кнопки миші</span>
-                                    <div style="font-size:11px; color:rgba(255,255,255,0.5); font-weight:600;" data-i18n="set_context_desc">Забороняє контекстне меню (без спаму)</div>
-                                </div>
-                                <label class="toggle-switch"><input type="checkbox" id="set-contextBlock" class="btn-click"><span class="slider-toggle"></span></label>
-                            </div>
-                            <hr style="border:0; border-top:1px solid rgba(255,255,255,0.05); margin: 10px 0;">
-                            <div class="settings-row">
-                                <div>
-                                    <span class="settings-label" data-i18n="set_devtoolsBlock">Блокування DevTools клавіш</span>
-                                    <div style="font-size:11px; color:rgba(255,255,255,0.5); font-weight:600;" data-i18n="set_devtools_desc">Забороняє клавіші F12, Ctrl+U, Ctrl+Shift+I/J/C тощо</div>
-                                </div>
-                                <label class="toggle-switch"><input type="checkbox" id="set-devtoolsBlock" class="btn-click"><span class="slider-toggle"></span></label>
                             </div>
                         </div>
                     </div>
@@ -826,45 +749,8 @@
             <button class="btn-awesome btn-click" id="modal-btn" onclick="closeModal()" data-i18n="btn_cool">КРУТО!</button>
         </div>
     </div>
-    
-    <div class="modal-overlay" id="pin-modal">
-        <div class="modal-content" style="box-shadow: 0 0 50px rgba(255, 65, 108, 0.4); max-width: 400px; border-color: var(--accent-danger);">
-            <div class="modal-title" style="color: var(--accent-danger);" data-i18n="pin_title">ВВЕДІТЬ ПІН-КОД</div>
-            <div style="font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 20px;" data-i18n="pin_subtitle">Для доступу до панелі адмін-налаштувань</div>
-            <input type="password" id="admin-pin-input" maxlength="5" placeholder="•••••" style="width: 100%; text-align: center; letter-spacing: 10px; font-size: 24px; padding: 12px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: white; outline: none; margin-bottom: 25px; font-family: 'JetBrains Mono', monospace;" autocomplete="off">
-            <div class="modal-buttons" style="display: flex; gap: 10px;">
-                <button class="btn-awesome btn-click" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); flex: 1; padding: 12px; border-radius: 30px;" onclick="closePinModal()" data-i18n="pin_cancel">СКАСУВАТИ</button>
-                <button class="btn-awesome btn-click" style="flex: 1; padding: 12px; background: linear-gradient(90deg, #ff4b2b, var(--accent-danger));" onclick="checkAdminPin()" data-i18n="pin_confirm">ВХІД</button>
-            </div>
-        </div>
-    </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // ========================================================
-        // ГЛОБАЛЬНІ ФУНКЦІЇ ДЛЯ HTML
-        // ========================================================
-        window.setLang = setLang;
-        window.switchView = switchView;
-        window.openAuthorModal = openAuthorModal;
-        window.clearHistory = clearHistory;
-        window.toggle3D = toggle3D;
-        window.clearItems = clearItems;
-        window.loadPreset = loadPreset;
-        window.closeMega = closeMega;
-        window.doMegaRoll = doMegaRoll;
-        window.openTab = openTab;
-        window.toggleAccordion = toggleAccordion;
-        window.applyTemplate = applyTemplate;
-        window.closeModal = closeModal;
-        window.openPinModal = openPinModal;
-        window.closePinModal = closePinModal;
-        window.checkAdminPin = checkAdminPin;
-        window.removeItem = removeItem;
-
+    <script>
         // ========================================================
         // BONGO COLOR DICE SERVER API
         // ========================================================
@@ -912,13 +798,13 @@
             uk: {
                 menu_title: "WHEEL & DICE", menu_subtitle: "FORTUNE EDITION", btn_start_wheel: "🎡 КОЛЕСО ФОРТУНИ", btn_start_dice: "🎲 КОЛЬОРОВІ КУБИКИ", btn_settings: "⚙️ НАЛАШТУВАННЯ", btn_authors: "👑 ПРО АВТОРІВ", btn_admin: "💬 НАПИСАТИ АДМІНУ",
                 btn_back: "← НАЗАД", authors_title: "ТВОРЦІ ШЕДЕВРУ", author_role_finx: "Головний розробник & Ідеолог", author_role_gemini: "AI Асистент від Google",
-                btn_to_menu: "← В МЕНЮ", panel_history: "📜 ІСТОРІЯ", btn_spin: "КРУТИТИ", btn_roll: "КИДАТИ", panel_items: "🎯 Елементи", placeholder_new: "Новий варіант...",
-                btn_save: "← ЗБЕРЕГТИ", settings_title: "НАЛАШТУВАННЯ", tab_templates: "🎨 Шаблоны", tab_game: "🎮 Колесо", tab_dice: "🎲 Кубики", tab_visuals: "✨ Вигляд", tab_physics: "🌀 Фізика", tab_audio: "🔊 Звук", tab_protect: "🔒 Захист",
-                tpl_space: "Космос", tpl_space_desc: "Темная матерія та зірки", tpl_sunset: "Захід Сонця", tpl_sunset_desc: "Теплі кольори", tpl_casino: "Казино", tpl_casino_desc: "Золото, флет стиль", tpl_matrix: "Хакер", tpl_matrix_desc: "Матриця, зелений неон", tpl_sakura: "Сакура", tpl_sakura_desc: "Аніме стиль, рожевий колір", tpl_cyberpunk: "Кіберпанк", tpl_cyberpunk_desc: "Оригінальний неоновий дизайн", tpl_opt: "Оптимизований", tpl_opt_desc: "Без ефектів, високий FPS",
-                tpl_nature: "Природа", tpl_nature_desc: "Спокійні лісові кольори", tpl_fire: "Вогонь", tpl_fire_desc: "Палаючі градієнти", tpl_ice: "Лід", tpl_ice_desc: "Холодний неон та сніг",
+                btn_to_menu: "← В МЕНЮ", panel_history: "📜 ІСТОРІЯ", btn_spin: "КРУТИТІ", btn_roll: "КИДАТИ", panel_items: "🎯 Елементи", placeholder_new: "Новий варіант...",
+                btn_save: "← ЗБЕРЕГТИ", settings_title: "НАЛАШТУВАННЯ", tab_templates: "🎨 Шаблони", tab_game: "🎮 Колесо", tab_visuals: "✨ Вигляд", tab_physics: "🌀 Фізика", tab_audio: "🔊 Звук",
+                tpl_space: "Космос", tpl_space_desc: "Темна матерія та зірки", tpl_sunset: "Захід Сонця", tpl_sunset_desc: "Теплі кольори", tpl_casino: "Казино", tpl_casino_desc: "Золото, флет стиль", tpl_matrix: "Хакер", tpl_matrix_desc: "Матриця, зелений неон", tpl_sakura: "Сакура", tpl_sakura_desc: "Аніме стиль, рожевий колір", tpl_cyberpunk: "Кіберпанк", tpl_cyberpunk_desc: "Оригінальний неоновий дизайн", tpl_opt: "Оптимизований", tpl_opt_desc: "Без ефектів, високий FPS",
+                tpl_nature: "Природа", tpl_nature_desc: "Спокійні лісові кольори", tpl_fire: "Вогодь", tpl_fire_desc: "Палаючі градієнти", tpl_ice: "Лід", tpl_ice_desc: "Холодний неон та сніг",
                 set_elimination: "Режим на вибування", set_elimination_desc: "Переможець видаляється зі списку", set_mystery: "Режим 'Інтрига' (Mystery)", set_mystery_desc: "Приховує текст під час обертання", set_time: "Час обертання:", sec: "сек",
                 set_menu_layout: "Стиль меню налаштувань:", opt_ml_tabs: "Вкладки (Кнопки)", opt_ml_acc: "Списки (Акордеон)",
-                set_theme: "Глобальна Тема:", opt_th_cyber: "Кіберпанк (Неон)", opt_th_matrix: "Матриця (Зелений)", opt_th_sakura: "Сакура (Рожевий)", opt_th_blood: "Кривавий Місяць", opt_th_ocean: "Океан (Синій)", opt_th_gold: "Золотий Люкс", opt_th_vapor: "Vaporwave (80-ті)", opt_th_dark: "Темна Матерія", opt_th_sunset: "Захід Сонця", opt_th_ice: "Лід (Блакитний)", opt_th_fire: "Вогонь (Помаранчевий)", opt_th_nature: "Ліс (Зелений)", opt_th_custom: "🎨 СВІЙ ДИЗАЙН",
+                set_theme: "Глобальна Тема:", opt_th_cyber: "Кіберпанк (Неон)", opt_th_matrix: "Матриця (Зелений)", opt_th_sakura: "Сакура (Рожевий)", opt_th_blood: "Кривавий Місяць", opt_th_ocean: "Океан (Синій)", opt_th_gold: "Золотий Люкс", opt_th_vapor: "Vaporwave (80-ті)", opt_th_dark: "Темна Матерія", opt_th_sunset: "Захід Сонця", opt_th_ice: "Лід (Блакитний)", opt_th_fire: "Вогодь (Помаранчевий)", opt_th_nature: "Ліс (Зелений)", opt_th_custom: "🎨 СВІЙ ДИЗАЙН",
                 col_bg1: "Фон (Центр)", col_bg2: "Фон (Края)", col_ac1: "Акцент 1 (Колесо)", col_ac2: "Акцент 2 (Кнопки)",
                 set_cursor: "Курсор миші:", opt_cur_def: "Стандартний", opt_cur_cross: "Приціл", opt_cur_sword: "Неоновий Меч 🗡️", opt_cur_wand: "Магічна Паличка 🪄", opt_cur_kunai: "Кунай 🗡️", opt_cur_rocket: "Ракета 🚀", opt_cur_pizza: "Піца 🍕", opt_cur_crown: "Корона 👑", opt_cur_ghost: "Привид 👻",
                 set_clickfx: "Ефект кліку:", opt_fx_rip: "Неоновий Пульс", opt_fx_spark: "Іскри", opt_fx_hearts: "Сердечка 💖", opt_fx_skulls: "Черепи 💀", opt_fx_money: "Монетки 💰", opt_fx_none: "Вимкнути",
@@ -927,17 +813,10 @@
                 set_confetti: "Стиль Конфеті:", opt_cf_classic: "Класичне", opt_cf_stars: "Зірки", opt_cf_emoji: "Емодзі (💰🎉)",
                 set_parallax: "3D Паралакс", set_parallax_desc: "Реагує на мишку/телефон", set_anim: "Анімація крутіння:", opt_an_smooth: "Плавна", opt_an_elastic: "Еластична (Відскок)", opt_an_linear: "Рівномірна", opt_an_crazy: "Шалена",
                 set_volume: "Гучність:", set_sound: "Звуковий пакет:", opt_sd_classic: "Класика (Пік-пік)", opt_sd_arcade: "Аркада (8-bit)", opt_sd_soft: "М'який (Chill)", opt_sd_casino: "Казино (Тріскачка)", opt_sd_cyber: "Кіберпанк (Синт)", opt_sd_magic: "Магія (Дзвін)", opt_sd_drum: "Барабан", opt_sd_bass: "Глибокий Бас",
-                set_protect: "Захист коду додатка", set_protect_desc: "Повністю блокує копіювання, виділення та гарячі клавіші",
-                set_contextBlock: "Блокування правої кнопки миші", set_context_desc: "Забороняє контекстне меню (без спаму)",
-                set_devtoolsBlock: "Блокування DevTools клавіш", set_devtools_desc: "Забороняє клавіші F12, Ctrl+U, Ctrl+Shift+I/J/C тощо",
                 modal_win: "ПЕРЕМОЖЕЦЬ", btn_cool: "КРУТО!", btn_take_del: "ЗАБРАТИ ТА ВИДАЛИТИ", empty_history: "Тут будуть переможці",
                 auth_finx_txt: "Привіт! 😎 Я створюю крутий код та генерую ідеї. Підписуйся:<br><br><span class='highlight' style='font-size: 35px;'>@finx056</span><br><span style='font-size: 16px; color: #888;'>в ТікТоці</span>", auth_gem_txt: "✨ Я — штучний інтелект від Google. Допомагаю FINX писати ідеальний код і втілювати ідеї!", auth_btn: "ЗРОЗУМІЛО", auth_t_finx: "ПРО АВТОРА", auth_t_gem: "ПРО АСИСТЕНТА",
                 pre_yesno: "Так/Ні", pre_dice: "Кубики 1-6", pre_coin: "Орел/Решка",
-                pin_title: "ВВЕДІТЬ ПІН-КОД", pin_subtitle: "Для доступу до панелі адмін-налаштувань", pin_cancel: "СКАСУВАТИ", pin_confirm: "ВХІД",
                 panel_dice_settings: "⚙️ Налаштування Кубиків", set_dice_count: "Кількість кубиків:",
-                set_dice_time: "Час кидка:", 
-                set_mega_autoclose: "Авто-закриття Mega Roll", set_mega_autoclose_desc: "Автоматично закриває після показу",
-                set_roll_autoclose: "Авто-закриття звичайного кидка", set_roll_autoclose_time: "Затримка закриття:", set_mega_autoclose_time: "Затримка закриття:",
                 trade_ref_title: "📊 ТРЕЙДИ (ЗНАЧЕННЯ)", tr_fail: "Fail Trade (Відмова)", tr_no: "No Thanks (Ні, дякую)", tr_deal: "Deal? (Домовились?)", tr_fair: "Fair Trade (Чесний обмін)", tr_last: "Last Offer (Остання пропозиція)", tr_add: "Add More (Додай ще)",
                 col_red: "Червоний", col_orange: "Помаранчевий", col_yellow: "Жовтий", col_green: "Зелений", col_blue: "Синий", col_purple: "Фіолетовий",
                 btn_mega_close: "✓ ПРИЙНЯТИ",
@@ -947,7 +826,7 @@
                 menu_title: "WHEEL & DICE", menu_subtitle: "FORTUNE EDITION", btn_start_wheel: "🎡 WHEEL OF FORTUNE", btn_start_dice: "🎲 COLOR DICE", btn_settings: "⚙️ SETTINGS", btn_authors: "👑 ABOUT AUTHORS", btn_admin: "💬 CONTACT ADMIN",
                 btn_back: "← BACK", authors_title: "MASTERMINDS", author_role_finx: "Lead Dev & Ideologist", author_role_gemini: "AI Assistant by Google",
                 btn_to_menu: "← TO MENU", panel_history: "📜 History", btn_spin: "SPIN", btn_roll: "ROLL", panel_items: "🎯 Items", placeholder_new: "New option...",
-                btn_save: "← SAVE", settings_title: "SETTINGS", tab_templates: "🎨 Templates", tab_game: "🎮 Wheel", tab_dice: "🎲 Dice", tab_visuals: "✨ Visuals", tab_physics: "🌀 Physics", tab_audio: "🔊 Audio", tab_protect: "🔒 Protection",
+                btn_save: "← SAVE", settings_title: "SETTINGS", tab_templates: "🎨 Templates", tab_game: "🎮 Wheel", tab_visuals: "✨ Visuals", tab_physics: "🌀 Physics", tab_audio: "🔊 Audio",
                 tpl_space: "Space", tpl_space_desc: "Dark matter and stars", tpl_sunset: "Sunset", tpl_sunset_desc: "Warm colors", tpl_casino: "Casino", tpl_casino_desc: "Gold, flat style", tpl_matrix: "Hacker", tpl_matrix_desc: "Matrix green, neon style", tpl_sakura: "Sakura", tpl_sakura_desc: "Anime style, pink color", tpl_cyberpunk: "Cyberpunk", tpl_cyberpunk_desc: "Original neon design", tpl_opt: "Optimized", tpl_opt_desc: "No effects, High FPS",
                 tpl_nature: "Nature", tpl_nature_desc: "Calm forest colors", tpl_fire: "Fire", tpl_fire_desc: "Burning gradients", tpl_ice: "Ice", tpl_ice_desc: "Cold neon & snow",
                 set_elimination: "Elimination Mode", set_elimination_desc: "Winner is removed from the list", set_mystery: "Mystery Mode", set_mystery_desc: "Hides text while spinning", set_time: "Spin Time:", sec: "sec",
@@ -961,17 +840,10 @@
                 set_confetti: "Confetti Style:", opt_cf_classic: "Classic", opt_cf_stars: "Stars", opt_cf_emoji: "Emojis (💰🎉)",
                 set_parallax: "3D Parallax", set_parallax_desc: "Reacts to mouse/phone", set_anim: "Spin Animation:", opt_an_smooth: "Smooth", opt_an_elastic: "Elastic (Bounce)", opt_an_linear: "Linear", opt_an_crazy: "Crazy",
                 set_volume: "Volume:", set_sound: "Sound Pack:", opt_sd_classic: "Classic (Beep)", opt_sd_arcade: "Arcade (8-bit)", opt_sd_soft: "Soft (Chill)", opt_sd_casino: "Casino (Clicker)", opt_sd_cyber: "Cyberpunk (Synth)", opt_sd_magic: "Magic (Bell)", opt_sd_drum: "Drums", opt_sd_bass: "Deep Bass",
-                set_protect: "Protection Mode", set_protect_desc: "Completely blocks copying, selections and developer keys",
-                set_contextBlock: "Block Right Click", set_context_desc: "Disables context menu (silent block)",
-                set_devtoolsBlock: "Block DevTools Keys", set_devtools_desc: "Blocks F12, Ctrl+U, Ctrl+Shift+I/J/C etc",
                 modal_win: "WINNER", btn_cool: "AWESOME!", btn_take_del: "TAKE & DELETE", empty_history: "Winners will be here",
                 auth_finx_txt: "Hi! 😎 I create cool code and generate ideas. Follow me:<br><br><span class='highlight' style='font-size: 35px;'>@finx056</span><br><span style='font-size: 16px; color: #888;'>on TikTok</span>", auth_gem_txt: "✨ I am an AI from Google. I help FINX write perfect code and bring crazy ideas to life!", auth_btn: "GOT IT", auth_t_finx: "ABOUT AUTHOR", auth_t_gem: "ABOUT ASSISTANT",
                 pre_yesno: "Yes/No", pre_dice: "Dice 1-6", pre_coin: "Heads/Tails",
-                pin_title: "ENTER PIN CODE", pin_subtitle: "To access admin panel", pin_cancel: "CANCEL", pin_confirm: "LOGIN",
                 panel_dice_settings: "⚙️ Dice Settings", set_dice_count: "Number of dice:",
-                set_dice_time: "Roll Duration:", 
-                set_mega_autoclose: "Auto-close Mega Roll", set_mega_autoclose_desc: "Automatically closes after showing results",
-                set_roll_autoclose: "Auto-close regular roll", set_roll_autoclose_time: "Close delay:", set_mega_autoclose_time: "Close delay:",
                 trade_ref_title: "📊 TRADES (VALUES)", tr_fail: "Fail Trade", tr_no: "No Thanks", tr_deal: "Deal?", tr_fair: "Fair Trade", tr_last: "Last Offer", tr_add: "Add More",
                 col_red: "Red", col_orange: "Orange", col_yellow: "Yellow", col_green: "Green", col_blue: "Blue", col_purple: "Purple",
                 btn_mega_close: "✓ ACCEPT",
@@ -981,31 +853,23 @@
                 menu_title: "WHEEL & DICE", menu_subtitle: "FORTUNE EDITION", btn_start_wheel: "🎡 КОЛЕСО ФОРТУНЫ", btn_start_dice: "🎲 ЦВЕТНЫЕ КУБИКИ", btn_settings: "⚙️ НАСТРОЙКИ", btn_authors: "👑 ОБ АВТОРАХ", btn_admin: "💬 НАПИСАТЬ АДМИНУ",
                 btn_back: "← НАЗАД", authors_title: "СОЗДАТЕЛИ", author_role_finx: "Главный разработчик", author_role_gemini: "AI Ассистент от Google",
                 btn_to_menu: "← В МЕНЮ", panel_history: "📜 История", btn_spin: "КРУТИТЬ", btn_roll: "БРОСАТЬ", panel_items: "🎯 Элементы", placeholder_new: "Новый вариант...",
-                btn_save: "← СОХРАНИТЬ", settings_title: "НАСТРОЙКИ", tab_templates: "🎨 Шаблоны", tab_game: "🎮 Колесо", tab_dice: "🎲 Кубики", tab_visuals: "✨ Вид", tab_physics: "🌀 Физика", tab_audio: "🔊 Звук", tab_protect: "🔒 Защита",
+                btn_save: "← СОХРАНИТЬ", settings_title: "НАСТРОЙКИ", tab_templates: "🎨 Шаблоны", tab_game: "🎮 Колесо", tab_visuals: "✨ Вид", tab_physics: "🌀 Физика", tab_audio: "🔊 Звук",
                 tpl_space: "Космос", tpl_space_desc: "Темная материя и звезды", tpl_sunset: "Закат", tpl_sunset_desc: "Теплые цвета", tpl_casino: "Казино", tpl_casino_desc: "Золото, флэт стиль", tpl_matrix: "Хакер", tpl_matrix_desc: "Матрица, зеленый неон", tpl_sakura: "Сакура", tpl_sakura_desc: "Аниме стиль, розовый", tpl_cyberpunk: "Киберпанк", tpl_cyberpunk_desc: "Оригинальный неоновый дизайн", tpl_opt: "Оптимизированный", tpl_opt_desc: "Без эффектов, высокий FPS",
-                tpl_nature: "Природа", tpl_nature_desc: "Лесные цвета", tpl_fire: "Огонь", tpl_fire_desc: "Пылающие градиенты", tpl_ice: "Лед", tpl_ice_desc: "Холодный неон и снег",
+                tpl_nature: "Природа", tpl_nature_desc: "Лесные цвета", tpl_fire: "Огонь", tpl_fire_desc: "Пылающие градиенты", tpl_ice: "Лед", tpl_ice_desc: "Холодний неон и снег",
                 set_elimination: "Режим на выбывание", set_elimination_desc: "Победитель удаляется из списка", set_mystery: "Режим 'Интрига' (Mystery)", set_mystery_desc: "Скрывает текст во время вращения", set_time: "Время вращения:", sec: "сек",
                 set_menu_layout: "Стиль меню настроек:", opt_ml_tabs: "Вкладки (Кнопки)", opt_ml_acc: "Списки (Аккордеон)",
-                set_theme: "Глобальная Тема:", opt_th_cyber: "Киберпанк (Неон)", opt_th_matrix: "Матрица (Зеленый)", opt_th_sakura: "Сакура (Розовый)", opt_th_blood: "Кровавая Луна", opt_th_ocean: "Океан (Синий)", opt_th_gold: "Золотой Люкс", opt_th_vapor: "Vaporwave (80-е)", opt_th_dark: "Темная Материя", opt_th_sunset: "Закат", opt_th_ice: "Лед (Голубой)", opt_th_fire: "Огонь (Оранжевый)", opt_th_nature: "Лес (Зеленый)", opt_th_custom: "🎨 СВОЙ ДИЗАЙН",
+                set_theme: "Глобальная Тема:", opt_th_cyber: "Киберпанк (Неон)", opt_th_matrix: "Матрица (Зеленый)", opt_th_sakura: "Sakura (Розовый)", opt_th_blood: "Кровавая Луна", opt_th_ocean: "Океан (Синий)", opt_th_gold: "Золотой Люкс", opt_th_vapor: "Vaporwave (80-е)", opt_th_dark: "Темная Материя", opt_th_sunset: "Закат", opt_th_ice: "Лед (Голубой)", opt_th_fire: "Огонь (Оранжевый)", opt_th_nature: "Лес (Зеленый)", opt_th_custom: "🎨 СВОЙ ДИЗАЙН",
                 col_bg1: "Фон (Центр)", col_bg2: "Фон (Края)", col_ac1: "Accent 1 (Колесо)", col_ac2: "Accent 2 (Кнопки)",
-                set_cursor: "Курсор мыши:", opt_cur_def: "Стандартний", opt_cur_cross: "Прицел", opt_cur_sword: "Неоновый Меч 🗡️", opt_cur_wand: "Магическая Палочка 🪄", opt_cur_kunai: "Кунай 🗡️", opt_cur_rocket: "Ракета 🚀", opt_cur_pizza: "Пицца 🍕", opt_cur_crown: "Корона 👑", opt_cur_ghost: "Призрак 👻",
+                set_cursor: "Курсор мыши:", opt_cur_def: "Стандартный", opt_cur_cross: "Прицел", opt_cur_sword: "Неоновый Меч 🗡️", opt_cur_wand: "Магическая Палочка 🪄", opt_cur_kunai: "Кунай 🗡️", opt_cur_rocket: "Ракета 🚀", opt_cur_pizza: "Пицца 🍕", opt_cur_crown: "Корона 👑", opt_cur_ghost: "Призрак 👻",
                 set_clickfx: "Эффект клика:", opt_fx_rip: "Неоновый Пульс", opt_fx_spark: "Искры", opt_fx_hearts: "Сердечки 💖", opt_fx_skulls: "Черепа 💀", opt_fx_money: "Монетки 💰", opt_fx_none: "Выключить",
                 set_style: "Стиль Колеса:", opt_st_neon: "Неон (Градиенты)", opt_st_flat: "Флэт (Минимализм)", opt_st_dark: "Дарк (Темный фон)",
                 set_textsize: "Размер текста:", set_particles: "Частицы:", opt_pt_stars: "Космические Звезды", opt_pt_snow: "Снег", opt_pt_matrix: "Матрица (Цифры)", opt_pt_bubbles: "Пузырьки", opt_pt_none: "Выключить",
                 set_confetti: "Стиль Конфетти:", opt_cf_classic: "Классика", opt_cf_stars: "Звезды", opt_cf_emoji: "Эмодзи (💰🎉)",
                 set_parallax: "3D Параллакс", set_parallax_desc: "Реагирует на мышь/телефон", set_anim: "Анимация вращения:", opt_an_smooth: "Плавная", opt_an_elastic: "Эластичная (Отскок)", opt_an_linear: "Равномерная", opt_an_crazy: "Сумасшедшая",
-                set_volume: "Громкость:", set_sound: "Звуковой пакет:", opt_sd_classic: "Классика (Пик-пик)", opt_sd_arcade: "Аркада (8-bit)", opt_sd_soft: "Мягкий (Chill)", opt_sd_casino: "Казино (Трещотка)", opt_sd_cyber: "Киберпанк (Синт)", opt_sd_magic: "Магия (Колокольчики)", opt_sd_drum: "Барабан", opt_sd_bass: "Глубокий Бас",
-                set_protect: "Защита кода приложения", set_protect_desc: "Полностью блокирует копирование, выделение и горячие клавиши",
-                set_contextBlock: "Блокировка правой кнопки мыши", set_context_desc: "Запрещает контекстное меню (без спама)",
-                set_devtoolsBlock: "Блокировка DevTools клавиш", set_devtools_desc: "Запрещает клавиши F12, Ctrl+U, Ctrl+Shift+I/J/C и т.д.",
                 modal_win: "ПОБЕДИТЕЛЬ", btn_cool: "КРУТО!", btn_take_del: "ЗАБРАТЬ И УДАЛИТЬ", empty_history: "Здесь будут победители",
                 auth_finx_txt: "Привет! 😎 Я создаю крутой код и генерирую идеи. Подписывайся:<br><br><span class='highlight' style='font-size: 35px;'>@finx056</span><br><span style='font-size: 16px; color: #888;'>в ТикТок</span>", auth_gem_txt: "✨ Я — искусственный интеллект от Google. Помогаю FINX писать идеальный код и воплощать идеи!", auth_btn: "ПОНЯТНО", auth_t_finx: "ОБ АВТОРЕ", auth_t_gem: "ОБ АССИСТЕНТЕ",
                 pre_yesno: "Да/Нет", pre_dice: "Кубики 1-6", pre_coin: "Орел/Решка",
-                pin_title: "ВВЕДИТЕ ПИН-КОД", pin_subtitle: "Для доступа к админ-панели", pin_cancel: "ОТМЕНА", pin_confirm: "ВХОД",
                 panel_dice_settings: "⚙️ Настройки Кубиков", set_dice_count: "Количество кубиков:",
-                set_dice_time: "Время броска:", 
-                set_mega_autoclose: "Авто-закрытие Mega Roll", set_mega_autoclose_desc: "Автоматически закрывает после показа",
-                set_roll_autoclose: "Авто-закрытие обычного броска", set_roll_autoclose_time: "Задержка закрытия:", set_mega_autoclose_time: "Задержка закрытия:",
                 trade_ref_title: "📊 ТРЕЙДЫ (ЗНАЧЕНИЯ)", tr_fail: "Fail Trade (Отказ)", tr_no: "No Thanks (Нет, спасибо)", tr_deal: "Deal? (Договорились?)", tr_fair: "Fair Trade (Честный обмен)", tr_last: "Last Offer (Последнее предл.)", tr_add: "Add More (Добавь еще)",
                 col_red: "Красный", col_orange: "Оранжевый", col_yellow: "Желтый", col_green: "Зеленый", col_blue: "Синий", col_purple: "Фиолетовый",
                 btn_mega_close: "✓ ПРИНЯТЬ",
@@ -1013,13 +877,11 @@
             }
         };
 
-        // За замовчуванням стоїть англійська мова (en)
-        let currentLang = localStorage.getItem('megaWheelLang_V6') || 'en';
+        let currentLang = localStorage.getItem('megaWheelLang_V6') || 'uk';
 
         function setLang(lang) {
             currentLang = lang;
             localStorage.setItem('megaWheelLang_V6', lang);
-            document.documentElement.lang = lang;
             
             document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
             document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
@@ -1031,7 +893,6 @@
 
             document.getElementById('new-item-input').placeholder = dict[lang]['placeholder_new'];
             
-            applySecretTrigger();
             renderHistory('wheel');
             renderHistory('dice');
             renderDicePalette(); 
@@ -1041,95 +902,19 @@
         // КОНФІГ ТА СТАН ДОДАТКА
         // ========================================================
         let cfg = {
-            time: 6, anim: 'smooth', sound: 'soft', volume: 50,
+            time: 6, anim: 'smooth', sound: 'classic', volume: 50,
             style: 'neon', textSize: 35, theme: 'darkmatter', particles: 'stars', confetti: 'classic',
             parallax: false, elimination: false, mystery: false, cursor: 'default', clickfx: 'ripple',
             menuLayout: 'layout-tabs', currentTemplate: 'space',
             customColors: { bg1: '#050508', bg2: '#0a0a1a', ac1: '#7b2cbf', ac2: '#e0aaff' },
-            diceCount: 3, cheatDiceBanColor: 'none', diceTime: 1.5, 
-            megaAutoClose: false, megaAutoCloseTime: 2.5,
-            rollAutoClose: false, rollAutoCloseTime: 2.0
+            diceCount: 3, cheatDiceBanColor: 'none' 
         };
 
         const savedCfg = localStorage.getItem('megaWheelCfg_V6');
         if (savedCfg) { cfg = { ...cfg, ...JSON.parse(savedCfg) }; }
         function saveCfg() { localStorage.setItem('megaWheelCfg_V6', JSON.stringify(cfg)); }
 
-        // ========================================================
-        // ГЛОБАЛЬНІ АДМІН-НАЛАШТУВАННЯ (FIREBASE)
-        // ========================================================
-        let globalAdminSettings = JSON.parse(localStorage.getItem('localAdminFallback')) || {
-            protect: true,
-            contextBlock: true,
-            devtoolsBlock: true
-        };
-
-        let db = null, auth = null;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-
-        try {
-            if (typeof __firebase_config !== 'undefined') {
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                const initAuth = async () => {
-                    try {
-                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                            await signInWithCustomToken(auth, __initial_auth_token);
-                        } else {
-                            await signInAnonymously(auth);
-                        }
-                    } catch(e) { console.warn("Auth error", e); }
-                };
-                initAuth();
-
-                onAuthStateChanged(auth, (user) => {
-                    if (user && db) {
-                        const adminDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'admin', 'globalConfig');
-                        onSnapshot(adminDocRef, (snapshot) => {
-                            if (snapshot.exists()) {
-                                const data = snapshot.data();
-                                globalAdminSettings.protect = data.protect ?? true;
-                                globalAdminSettings.contextBlock = data.contextBlock ?? true;
-                                globalAdminSettings.devtoolsBlock = data.devtoolsBlock ?? true;
-                                
-                                // Синхронізація UI
-                                const chkProtect = document.getElementById('set-protect');
-                                if (chkProtect) chkProtect.checked = globalAdminSettings.protect;
-                                const chkCtx = document.getElementById('set-contextBlock');
-                                if (chkCtx) chkCtx.checked = globalAdminSettings.contextBlock;
-                                const chkDev = document.getElementById('set-devtoolsBlock');
-                                if (chkDev) chkDev.checked = globalAdminSettings.devtoolsBlock;
-
-                                applyProtectionStyles();
-                            } else {
-                                setDoc(adminDocRef, globalAdminSettings).catch(e => console.warn(e));
-                            }
-                        }, (error) => {
-                            console.error("Firestore sync error:", error);
-                        });
-                    }
-                });
-            }
-        } catch(e) {
-            console.warn("Firebase Init skipped", e);
-        }
-
-        window.updateGlobalAdminSettings = function(key, value) {
-            globalAdminSettings[key] = value;
-            applyProtectionStyles();
-            if (db && auth && auth.currentUser) {
-                const adminDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'admin', 'globalConfig');
-                setDoc(adminDocRef, globalAdminSettings, { merge: true }).catch(e => console.warn(e));
-            } else {
-                localStorage.setItem('localAdminFallback', JSON.stringify(globalAdminSettings));
-            }
-        };
-
-
-        let wheelItems = JSON.parse(localStorage.getItem('megaWheelItems_V6')) || ["MACBOOK", "IPHONE", "$100", "50% DISCOUNT", "EMPTY"];
+        let wheelItems = JSON.parse(localStorage.getItem('megaWheelItems_V6')) || ["MACBOOK", "IPHONE", "$100", "ЗНИЖКА 50%", "ПУСТО"];
         let wheelHistory = JSON.parse(localStorage.getItem('megaWheelHistory_V6')) || [];
         let diceHistory = JSON.parse(localStorage.getItem('megaDiceHistory_V6')) || [];
         
@@ -1139,7 +924,6 @@
         let secretTargetIndex = -1;
         let blinkingSectorIndex = -1; 
         let winnerIndexGlobal = -1; 
-        let isProtectTabUnlocked = localStorage.getItem('admin_protect_unlocked') === 'true';
         const sleep = ms => new Promise(r => setTimeout(r, ms));
 
         // Кольори для кубиків
@@ -1169,16 +953,16 @@
         // ========================================================
         // НАЛАШТУВАННЯ ТА БІНДИНГИ
         // ========================================================
-        function openTab(secId, btn) {
+        window.openTab = function(secId, btn) {
             if(cfg.menuLayout !== 'layout-tabs') return;
             playUIBeat();
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
             btn.classList.add('active');
             document.getElementById(secId).classList.add('active');
-        }
+        };
 
-        function toggleAccordion(secId, btn) {
+        window.toggleAccordion = function(secId, btn) {
             if(cfg.menuLayout !== 'layout-accordion') return;
             playUIBeat();
             const section = document.getElementById(secId);
@@ -1191,7 +975,7 @@
                 section.classList.add('active');
                 btn.classList.add('active');
             }
-        }
+        };
 
         function toggle3D() {
             cfg.parallax = !cfg.parallax;
@@ -1215,15 +999,15 @@
         }
 
         const templates = {
-            space: { theme: 'darkmatter', particles: 'stars', sound: 'soft', style: 'neon', clickfx: 'ripple' },
-            sunset: { theme: 'sunset', particles: 'none', sound: 'soft', style: 'flat', clickfx: 'sparkle' },
-            casino: { theme: 'gold', particles: 'none', sound: 'soft', style: 'flat', clickfx: 'money' },
-            matrix: { theme: 'matrix', particles: 'matrix', sound: 'soft', style: 'neon', clickfx: 'none' },
-            cyberpunk: { theme: 'cyberpunk', particles: 'stars', sound: 'soft', style: 'neon', clickfx: 'ripple' },
-            optimized: { theme: 'cyberpunk', particles: 'none', sound: 'soft', style: 'flat', clickfx: 'none', parallax: false, anim: 'smooth' },
-            nature: { theme: 'nature', particles: 'bubbles', sound: 'soft', style: 'flat', clickfx: 'none' },
-            fire: { theme: 'fire', particles: 'stars', sound: 'soft', style: 'neon', clickfx: 'sparkle' },
-            ice: { theme: 'ice', particles: 'snow', sound: 'soft', style: 'neon', clickfx: 'sparkle' }
+            space: { theme: 'darkmatter', particles: 'stars', sound: 'classic', style: 'neon', clickfx: 'ripple' },
+            sunset: { theme: 'sunset', particles: 'none', sound: 'classic', style: 'flat', clickfx: 'sparkle' },
+            casino: { theme: 'gold', particles: 'none', sound: 'classic', style: 'flat', clickfx: 'money' },
+            matrix: { theme: 'matrix', particles: 'matrix', sound: 'classic', style: 'neon', clickfx: 'none' },
+            cyberpunk: { theme: 'cyberpunk', particles: 'stars', sound: 'classic', style: 'neon', clickfx: 'ripple' },
+            optimized: { theme: 'cyberpunk', particles: 'none', sound: 'classic', style: 'flat', clickfx: 'none', parallax: false, anim: 'smooth' },
+            nature: { theme: 'nature', particles: 'bubbles', sound: 'classic', style: 'flat', clickfx: 'none' },
+            fire: { theme: 'fire', particles: 'stars', sound: 'classic', style: 'neon', clickfx: 'sparkle' },
+            ice: { theme: 'ice', particles: 'snow', sound: 'classic', style: 'neon', clickfx: 'sparkle' }
         };
 
         function updateTemplateUI() {
@@ -1257,13 +1041,11 @@
             
             saveCfg(); applyTheme(); initParticles(); drawWheel();
             playWinSound(true);
-            setTimeout(() => switchView('view-game'), 400); 
         }
 
         function applyCursor() {
-            document.body.className = ''; 
+            document.body.className = 'protected-selection'; 
             if (cfg.cursor !== 'default') document.body.classList.add(`cursor-${cfg.cursor}`);
-            applyProtectionStyles(); 
         }
 
         document.addEventListener('pointerdown', (e) => {
@@ -1323,7 +1105,7 @@
             const el = document.getElementById(id); if (!el) return;
             if (type === 'slider') {
                 const valEl = document.getElementById(valId); el.value = cfg[key]; if(valEl) valEl.innerText = cfg[key];
-                el.addEventListener('input', function() { cfg[key] = parseFloat(this.value); if(valEl) valEl.innerText = cfg[key]; saveCfg(); if(cb) cb(); });
+                el.addEventListener('input', function() { cfg[key] = parseInt(this.value); if(valEl) valEl.innerText = cfg[key]; saveCfg(); if(cb) cb(); });
             } else if (type === 'select') {
                 el.value = cfg[key]; el.addEventListener('change', (e) => { cfg[key] = e.target.value; saveCfg(); if(cb) cb(); });
             } else if (type === 'select-num') {
@@ -1356,12 +1138,6 @@
         bindInput('set-text', 'textSize', 'val-text', 'slider', drawWheel);
         bindInput('set-volume', 'volume', 'val-volume', 'slider', () => { if(masterGain) masterGain.gain.value = cfg.volume / 100; });
         bindInput('set-dice-count', 'diceCount', 'val-dice-count', 'slider', renderDice);
-        bindInput('set-dice-time', 'diceTime', 'val-dice-time', 'slider');
-        
-        bindInput('set-mega-autoclose', 'megaAutoClose', null, 'checkbox');
-        bindInput('set-mega-autoclose-time', 'megaAutoCloseTime', 'val-mega-autoclose-time', 'slider');
-        bindInput('set-roll-autoclose', 'rollAutoClose', null, 'checkbox');
-        bindInput('set-roll-autoclose-time', 'rollAutoCloseTime', 'val-roll-autoclose-time', 'slider');
         
         bindInput('set-anim', 'anim', null, 'select'); 
         bindInput('set-sound', 'sound', null, 'select'); 
@@ -1379,18 +1155,6 @@
         });
         bindInput('set-elimination', 'elimination', null, 'checkbox');
         bindInput('set-mystery', 'mystery', null, 'checkbox');
-        
-        // Підключення глобальних налаштувань для вкладки Захисту
-        ['protect', 'contextBlock', 'devtoolsBlock'].forEach(key => {
-            const el = document.getElementById('set-' + key);
-            if(el) {
-                el.checked = globalAdminSettings[key];
-                el.addEventListener('change', (e) => {
-                    playUIBeat();
-                    window.updateGlobalAdminSettings(key, e.target.checked);
-                });
-            }
-        });
 
         // ========================================================
         // ЛОГІКА КОЛЕСА ФОРТУНИ
@@ -1526,7 +1290,7 @@
             drawWheel();
         }
 
-        function loadPreset(type) {
+        window.loadPreset = function(type) {
             if(type === 'yesno') wheelItems = currentLang === 'en' ? ["YES", "NO"] : currentLang === 'uk' ? ["ТАК", "НІ"] : ["ДА", "НЕТ"];
             else if(type === 'dice') wheelItems = ["1", "2", "3", "4", "5", "6"];
             else if(type === 'coin') wheelItems = currentLang === 'en' ? ["HEADS", "TAILS"] : currentLang === 'uk' ? ["ОРЕЛ", "РЕШКА"] : ["ОРЕЛ", "РЕШКА"];
@@ -1535,18 +1299,18 @@
             renderList(); initAudioAndSensors(); playUIBeat();
         }
         
-        function clearItems() { wheelItems = []; wheelItems.push("ПУСТО"); winnerIndexGlobal = -1; renderList(); playUIBeat(); }
-        function clearHistory(type) { 
+        window.clearItems = function() { wheelItems = []; wheelItems.push("ПУСТО"); winnerIndexGlobal = -1; renderList(); playUIBeat(); }
+        window.clearHistory = function(type) { 
             if(type === 'wheel') { wheelHistory = []; localStorage.removeItem('megaWheelHistory_V6'); renderHistory('wheel'); }
             else { diceHistory = []; localStorage.removeItem('megaDiceHistory_V6'); renderHistory('dice'); }
             playUIBeat(); 
         }
 
-        function removeItem(e, index) { e.stopPropagation(); wheelItems.splice(index, 1); if (wheelItems.length === 0) wheelItems.push("ПУСТО"); renderList(); initAudioAndSensors(); playUIBeat(); }
+        window.removeItem = function(e, index) { e.stopPropagation(); wheelItems.splice(index, 1); if (wheelItems.length === 0) wheelItems.push("ПУСТО"); renderList(); initAudioAndSensors(); playUIBeat(); }
         
         document.getElementById('add-btn').addEventListener('click', () => {
             const val = document.getElementById('new-item-input').value.trim();
-            if (val) { if (wheelItems.length === 1 && wheelItems[0] === "ПУСТО" || wheelItems[0] === "EMPTY") wheelItems = []; wheelItems.push(val); document.getElementById('new-item-input').value = ''; renderList(); initAudioAndSensors(); }
+            if (val) { if (wheelItems.length === 1 && wheelItems[0] === "ПУСТО") wheelItems = []; wheelItems.push(val); document.getElementById('new-item-input').value = ''; renderList(); initAudioAndSensors(); }
         });
         document.getElementById('new-item-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') document.getElementById('add-btn').click(); });
 
@@ -1679,6 +1443,19 @@
             }
         }
 
+        // Застосування ізгоя (заборони) на масив з результатами
+        function applyBanColorToDice(resultsArray) {
+            if (cfg.cheatDiceBanColor === 'none') return resultsArray;
+            const allowedColors = diceColors.filter(c => c.id !== cfg.cheatDiceBanColor);
+            
+            return resultsArray.map(colorObj => {
+                if (colorObj.id === cfg.cheatDiceBanColor) {
+                    return allowedColors[Math.floor(Math.random() * allowedColors.length)];
+                }
+                return colorObj;
+            });
+        }
+
         // Mega Roll Logic (BONGO SERVER INTEGRATION)
         async function doMegaRoll() {
             if(isSpinning || megaRolling) return;
@@ -1707,8 +1484,9 @@
                 serverData = bongoRandomFallback(cfg.diceCount);
             }
             
-            // Мапінг результатів на кольори кубиків
-            const results = serverData.map(res => diceColors.find(c => c.id === res.id) || diceColors[0]);
+            // Мапінг результатів та застосування забороненого кольору (Ізгоя)
+            const rawResults = serverData.map(res => diceColors.find(c => c.id === res.id) || diceColors[0]);
+            const results = applyBanColorToDice(rawResults);
 
             for(let i=0; i<cfg.diceCount; i++) {
                 const diceEl = document.createElement('div');
@@ -1738,7 +1516,7 @@
             }
             
             for(let i=0; i<cfg.diceCount; i++) {
-                await sleep(i === 0 ? 400 : (cfg.diceTime * 1000)); 
+                await sleep(i === 0 ? 400 : 1500); // Точні таймінги з oooo.html
                 await landMegaDice(i, results[i]);
             }
             
@@ -1759,12 +1537,6 @@
             // Add to history
             const resNames = results.map(r => `<span style="color:${r.hex}">${dict[currentLang].colors[r.name]}</span>`).join(', ');
             addToHistory('dice', resNames);
-
-            if (cfg.megaAutoClose) {
-                setTimeout(() => {
-                    if(megaRolling) closeMega();
-                }, cfg.megaAutoCloseTime * 1000);
-            }
         }
 
         function landMegaDice(i, colorObj) {
@@ -1794,9 +1566,7 @@
                 const cy = rect.top + rect.height/2;
                 spawnImpact(cx, cy, colorObj.name);
                 spawnStars(cx, cy);
-                
-                // ПОВЕРТАЄМО КЛАСИЧНИЙ ЗВУК
-                playWinSound(true); 
+                playWinSound(true);
                 
                 setTimeout(resolve, 500);
             });
@@ -1838,7 +1608,7 @@
             }
         }
 
-        function closeMega() {
+        window.closeMega = function() {
             // Повертаємо оригінальний вигляд екрану (з 3D кубиками)
             document.getElementById('mega-actions').style.display = 'none';
             document.getElementById('megaDiceRow').style.display = 'none';
@@ -1871,7 +1641,10 @@
             } catch (e) {
                 serverData = bongoRandomFallback(cfg.diceCount);
             }
-            const results = serverData.map(res => diceColors.find(c => c.id === res.id) || diceColors[0]);
+
+            // Мапінг результатів та застосування забороненого кольору (Ізгоя)
+            const rawResults = serverData.map(res => diceColors.find(c => c.id === res.id) || diceColors[0]);
+            const results = applyBanColorToDice(rawResults);
 
             let cubesFinished = 0;
 
@@ -1889,7 +1662,7 @@
                     const finalX = rot.x + (Math.floor(Math.random()*2 + 2) * 360);
                     const finalY = rot.y + (Math.floor(Math.random()*2 + 2) * 360);
                     
-                    cube.style.transition = `transform ${cfg.diceTime}s cubic-bezier(0.2, 0.8, 0.2, 1)`;
+                    cube.style.transition = 'transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1)';
                     cube.style.transform = `rotateX(${finalX}deg) rotateY(${finalY}deg)`;
                     playTickSound();
 
@@ -1921,14 +1694,7 @@
                             modal.classList.add('active');
                             triggerConfetti();
 
-                            // АВТОЗАКРИТТЯ ДЛЯ ЗВИЧАЙНОГО БРОСКА
-                            if (cfg.rollAutoClose) {
-                                setTimeout(() => {
-                                    if(modal.classList.contains('active')) closeModal();
-                                }, cfg.rollAutoCloseTime * 1000);
-                            }
-
-                        }, (cfg.diceTime * 1000) + 100);
+                        }, 1600);
                     }
                 }, 500 + i * 150); 
             }
@@ -1943,10 +1709,12 @@
             diceColors.forEach(c => {
                 const dot = document.createElement('div');
                 dot.className = 'secret-dice-dot';
-                // Відображення вибраного кольору (ледь помітна обводка)
-                if (cfg.cheatDiceBanColor === c.id) dot.classList.add('banned');
                 dot.style.background = c.hex;
                 
+                if (cfg.cheatDiceBanColor === c.id) {
+                    dot.classList.add('banned');
+                }
+
                 // Лівий клік: фейкова анімація
                 dot.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -1956,14 +1724,11 @@
                     playTickSound();
                 });
 
-                // Правий клік: Анімація (Чит ігнорується, бо працює бекенд сервер)
+                // Правий клік: Анімація (Заборонити/Дозволити колір для випадіння)
                 dot.addEventListener('contextmenu', (e) => {
                     e.preventDefault();
                     e.stopPropagation();
                     initAudioAndSensors();
-                    
-                    dot.style.transform = 'scale(1.8)';
-                    setTimeout(() => dot.style.transform = '', 200);
 
                     if(cfg.cheatDiceBanColor === c.id) {
                         cfg.cheatDiceBanColor = 'none';
@@ -1973,7 +1738,6 @@
                         playOscillator('sine', 1200, 0.05, 0.1); 
                     }
                     saveCfg();
-                    // Оновлюємо візуал палітри
                     renderDicePalette();
                 });
                 pal.appendChild(dot);
@@ -2054,7 +1818,6 @@
             else if (cfg.sound === 'magic') playOscillator('sine', 1200 + Math.random()*400, 0.1, 0.05);
             else if (cfg.sound === 'drum') playOscillator('square', 80, 0.3, 0.05);
             else if (cfg.sound === 'bass') playOscillator('sawtooth', 60, 0.4, 0.08);
-            else if (cfg.sound === 'soft') playOscillator('sine', 440, 0.1, 0.05); 
             else playOscillator('triangle', 400, 0.2, 0.08);
         }
 
@@ -2067,20 +1830,13 @@
                 else if (cfg.sound === 'cyberpunk') { chords = [150, 200, 250, 300]; type = 'sawtooth'; } 
                 else if (cfg.sound === 'magic') { chords = [880, 1046, 1318, 1760]; type = 'sine'; }
                 else if (cfg.sound === 'drum' || cfg.sound === 'bass') { chords = [100, 80, 60, 40]; type = 'sawtooth'; }
-                else if (cfg.sound === 'classic') { chords = [523.25, 659.25, 783.99, 1046.50]; type = 'triangle'; }
-                else { 
-                    // 'soft' - очень мягкий и расслабляющий аккорд (C Major / синусоида)
-                    chords = [261.63, 329.63, 392.00, 523.25]; 
-                    type = 'sine'; 
-                }
+                else { chords = [523.25, 659.25, 783.99, 1046.50]; }
                 
                 chords.forEach((freq, i) => {
                     const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
                     osc.connect(gain); gain.connect(masterGain); osc.type = type; osc.frequency.value = freq;
-                    let startT = audioCtx.currentTime + (short ? 0 : i * 0.1); let endT = startT + (short ? 0.4 : 1.5);
-                    gain.gain.setValueAtTime(0, startT); 
-                    gain.gain.linearRampToValueAtTime(0.15, startT + 0.1); 
-                    gain.gain.exponentialRampToValueAtTime(0.001, endT);
+                    let startT = audioCtx.currentTime + (short ? 0 : i * 0.1); let endT = startT + (short ? 0.3 : 1.5);
+                    gain.gain.setValueAtTime(0, startT); gain.gain.linearRampToValueAtTime(0.2, startT + 0.1); gain.gain.exponentialRampToValueAtTime(0.01, endT);
                     osc.start(startT); osc.stop(endT);
                     setTimeout(() => { osc.disconnect(); gain.disconnect(); }, (endT - audioCtx.currentTime)*1000 + 100);
                 });
@@ -2169,90 +1925,23 @@
         }
 
         // ========================================================
-        // АДМІН ПАНЕЛЬ ТА СЕКРЕТИ
+        // ЗАХИСТ ДОДАТКА (ГЛОБАЛЬНИЙ)
         // ========================================================
-        function applySecretTrigger() {
-            const titleEl = document.getElementById('settings-title');
-            if (!titleEl) return;
-            const rawText = dict[currentLang]['settings_title'] || "НАЛАШТУВАННЯ";
-            if (rawText.length > 0) {
-                const mainPart = rawText.slice(0, -1);
-                const lastChar = rawText.slice(-1);
-                // Робимо останню літеру клікабельною для виклику пін-коду
-                titleEl.innerHTML = `${mainPart}<span id="secret-trigger" class="btn-click" style="cursor: inherit; color: inherit; text-shadow: inherit;">${lastChar}</span>`;
-                
-                document.getElementById('secret-trigger').addEventListener('click', () => {
-                    openPinModal();
-                });
-            }
-        }
-
-        function openPinModal() {
-            playUIBeat();
-            const modal = document.getElementById('pin-modal');
-            const pinInput = document.getElementById('admin-pin-input');
-            pinInput.value = '';
-            modal.classList.add('active');
-            pinInput.focus();
-        }
-
-        function closePinModal() {
-            playUIBeat();
-            document.getElementById('pin-modal').classList.remove('active');
-        }
-
-        function checkAdminPin() {
-            const enteredPin = document.getElementById('admin-pin-input').value;
-            // Пін-код: 22867
-            if (enteredPin === '22867') {
-                playWinSound(true);
-                isProtectTabUnlocked = true;
-                localStorage.setItem('admin_protect_unlocked', 'true');
-                unlockProtectTabUI();
-                closePinModal();
-            } else {
-                playOscillator('sawtooth', 120, 0.4, 0.3);
-                const input = document.getElementById('admin-pin-input');
-                input.style.borderColor = 'var(--accent-danger)';
-                input.style.transform = 'translateX(-10px)';
-                setTimeout(() => input.style.transform = 'translateX(10px)', 50);
-                setTimeout(() => input.style.transform = 'translateX(0)', 100);
-            }
-        }
-
-        function unlockProtectTabUI() {
-            document.getElementById('tab-nav-protect').style.display = 'block';
-            document.getElementById('accordion-btn-protect').style.display = 'flex';
-        }
-
-        function applyProtectionStyles() {
-            if (globalAdminSettings.protect) { document.body.classList.add('protected-selection'); } 
-            else { document.body.classList.remove('protected-selection'); }
-        }
-
         (function(){
             // Відключення контекстного меню
             document.addEventListener('contextmenu', e => {
+                // Дозволяємо правий клік лише для секретних крапок кубиків, кнопки крутити, елементів списку та самого колеса
                 if (e.target.closest('.secret-dice-dot') || e.target.closest('#spin-btn') || e.target.closest('.item') || e.target.closest('#wheel')) {
                     return; 
                 }
-                // Перевірка глобальних налаштувань
-                if (globalAdminSettings.protect && globalAdminSettings.contextBlock) {
-                    if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
-                        e.preventDefault(); return false;
-                    }
+                if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                    e.preventDefault(); return false;
                 }
             });
             
-            // Блокування гарячих клавіш DevTools (F12, Ctrl+U, Ctrl+Shift+I тощо)
+            // Блокування гарячих клавіш розробника та копіювання
             document.addEventListener('keydown', e => {
-                if (!globalAdminSettings.protect || !globalAdminSettings.devtoolsBlock) return;
-                
-                const key = e.key ? e.key.toUpperCase() : ''; 
-                const isCtrlOrCmd = e.ctrlKey || e.metaKey; 
-                const isShift = e.shiftKey; 
-                const isAlt = e.altKey;
-                
+                const key = e.key ? e.key.toUpperCase() : ''; const isCtrlOrCmd = e.ctrlKey || e.metaKey; const isShift = e.shiftKey; const isAlt = e.altKey;
                 let isViolation = false;
 
                 if (e.key === 'F12' || e.keyCode === 123) isViolation = true;
@@ -2269,27 +1958,21 @@
                 }
             }, true);
 
-            // Блокування виділення
+            // Блокування виділення тексту
             document.addEventListener('selectstart', e => {
-                if (globalAdminSettings.protect) { 
-                    if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') { 
-                        e.preventDefault(); return false; 
-                    } 
-                }
+                if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); return false; }
             });
             
             // Блокування перетягування
             document.addEventListener('dragstart', e => {
-                if (globalAdminSettings.protect) { e.preventDefault(); return false; }
+                e.preventDefault(); return false;
             });
 
             // Заміна буфера обміну
             document.addEventListener('copy', e => {
-                if (globalAdminSettings.protect) {
-                    if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
-                    e.clipboardData.setData('text/plain', 'Захищено FORTUNE EDITION!');
-                    e.preventDefault(); 
-                }
+                if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+                e.clipboardData.setData('text/plain', 'Захищено FORTUNE EDITION!');
+                e.preventDefault(); 
             });
         })();
 
@@ -2307,7 +1990,6 @@
                 document.querySelector('.tab-btn[onclick*="sec-templates"]').classList.add('active');
             }
 
-            if (isProtectTabUnlocked) { unlockProtectTabUI(); }
             updateTemplateUI(); 
 
             document.getElementById('btn-3d').classList.toggle('active', cfg.parallax);
@@ -2316,7 +1998,6 @@
             renderList(); renderHistory('wheel'); renderHistory('dice'); initParticles();
             
             renderDice(); renderDicePalette();
-            applyProtectionStyles(); // Застосування глобального захисту при завантаженні
             
             document.querySelectorAll('.btn-click').forEach(btn => {
                 btn.addEventListener('click', () => { playUIBeat(); initAudioAndSensors(); });
