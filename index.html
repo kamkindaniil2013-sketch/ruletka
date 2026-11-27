@@ -277,6 +277,11 @@
             box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3), 0 0 5px rgba(0,0,0,0.5);
         }
 
+        /* СТАТИСТИКА ВИПАВШИХ КОЛЬОРІВ */
+        .dice-stats { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+        .dice-stat { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+        .dice-stat i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
         /* -----------------------
            КНОПКИ ТА ЕЛЕМЕНТИ УПРАВЛІННЯ
         ----------------------- */
@@ -510,6 +515,7 @@
                 <button class="btn-mega btn-click" id="btn-mega-roll" onclick="doMegaRoll()">⚡ MEGA ROLL ⚡</button>
                 
                 <div class="secret-dice-palette" id="secret-dice-palette"></div>
+                <div class="dice-stats" id="dice-stats"></div>
             </div>
             
             <div class="list-section glass-panel">
@@ -556,7 +562,7 @@
                             <div class="template-card btn-click" id="tpl-cyberpunk" onclick="applyTemplate('cyberpunk')"><div class="template-icon">🤖</div><div class="template-name" data-i18n="tpl_cyberpunk">Кіберпанк</div><div class="template-desc" data-i18n="tpl_cyberpunk_desc">Неоновий дизайн</div></div>
                             <div class="template-card btn-click" id="tpl-optimized" onclick="applyTemplate('optimized')"><div class="template-icon">⚡</div><div class="template-name" data-i18n="tpl_opt">Оптимізований</div><div class="template-desc" data-i18n="tpl_opt_desc">Без ефектів, високий FPS</div></div>
                             <div class="template-card btn-click" id="tpl-nature" onclick="applyTemplate('nature')"><div class="template-icon">🌿</div><div class="template-name" data-i18n="tpl_nature">Природа</div><div class="template-desc" data-i18n="tpl_nature_desc">Спокійні лісові кольори</div></div>
-                            <div class="template-card btn-click" id="tpl-fire" onclick="applyTemplate('fire')"><div class="template-icon">🔥</div><div class="template-name" data-i18n="tpl_fire">Вогодь</div><div class="template-desc" data-i18n="tpl_fire_desc">Палаючі градієнти</div></div>
+                            <div class="template-card btn-click" id="tpl-fire" onclick="applyTemplate('fire')"><div class="template-icon">🔥</div><div class="template-name" data-i18n="tpl_fire">Вогонь</div><div class="template-desc" data-i18n="tpl_fire_desc">Палаючі градієнти</div></div>
                             <div class="template-card btn-click" id="tpl-ice" onclick="applyTemplate('ice')"><div class="template-icon">❄️</div><div class="template-name" data-i18n="tpl_ice">Лід</div><div class="template-desc" data-i18n="tpl_ice_desc">Холодний неон та сніг</div></div>
                             <div class="template-card btn-click" id="tpl-sunset" onclick="applyTemplate('sunset')"><div class="template-icon">🌇</div><div class="template-name" data-i18n="tpl_sunset">Захід Сонця</div><div class="template-desc" data-i18n="tpl_sunset_desc">Теплі кольори</div></div>
                             <div class="template-card btn-click" id="tpl-casino" onclick="applyTemplate('casino')"><div class="template-icon">🎰</div><div class="template-name" data-i18n="tpl_casino">Казино</div><div class="template-desc" data-i18n="tpl_casino_desc">Золото, флет стиль</div></div>
@@ -617,7 +623,7 @@
                                     <option value="vaporwave" data-i18n="opt_th_vapor">Vaporwave (80-ті)</option>
                                     <option value="sunset" data-i18n="opt_th_sunset">Захід Сонця</option>
                                     <option value="ice" data-i18n="opt_th_ice">Лід (Блакитний)</option>
-                                    <option value="fire" data-i18n="opt_th_fire">Вогодь (Помаранчевий)</option>
+                                    <option value="fire" data-i18n="opt_th_fire">Вогонь (Помаранчевий)</option>
                                     <option value="nature" data-i18n="opt_th_nature">Ліс (Зелений)</option>
                                     <option value="custom" data-i18n="opt_th_custom">🎨 СВІЙ ДИЗАЙН</option>
                                 </select>
@@ -761,9 +767,13 @@
         }
         const BONGO_SERVER = 'https://colordice.onrender.com';
 
-        async function safeBongoFetch(url) {
+        // Запит із таймаутом: якщо сервер "спить" (холодний старт Render),
+        // чекаємо максимум 1.8 сек і переходимо на локальний рандом.
+        async function safeBongoFetch(url, timeout = 1800) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), timeout);
             try {
-                let r = await fetch(url);
+                let r = await fetch(url, { signal: ctrl.signal });
                 let ct = r.headers.get('content-type') || '';
                 if (!ct.includes('application/json')) {
                     console.warn('Server returned non-JSON:', r.status, ct);
@@ -773,8 +783,14 @@
             } catch (e) {
                 console.warn('Fetch error:', e.message);
                 return null;
+            } finally {
+                clearTimeout(timer);
             }
         }
+
+        // Будимо сервер заздалегідь, поки гравець ще в меню
+        function warmUpBongo() { fetch(BONGO_SERVER, { mode: 'no-cors' }).catch(() => {}); }
+        warmUpBongo();
 
         const BONGO_FALLBACK_COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
         function bongoRandomFallback(count) {
@@ -798,13 +814,13 @@
             uk: {
                 menu_title: "WHEEL & DICE", menu_subtitle: "FORTUNE EDITION", btn_start_wheel: "🎡 КОЛЕСО ФОРТУНИ", btn_start_dice: "🎲 КОЛЬОРОВІ КУБИКИ", btn_settings: "⚙️ НАЛАШТУВАННЯ", btn_authors: "👑 ПРО АВТОРІВ", btn_admin: "💬 НАПИСАТИ АДМІНУ",
                 btn_back: "← НАЗАД", authors_title: "ТВОРЦІ ШЕДЕВРУ", author_role_finx: "Головний розробник & Ідеолог", author_role_gemini: "AI Асистент від Google",
-                btn_to_menu: "← В МЕНЮ", panel_history: "📜 ІСТОРІЯ", btn_spin: "КРУТИТІ", btn_roll: "КИДАТИ", panel_items: "🎯 Елементи", placeholder_new: "Новий варіант...",
+                btn_to_menu: "← В МЕНЮ", panel_history: "📜 ІСТОРІЯ", btn_spin: "КРУТИТИ", btn_roll: "КИДАТИ", panel_items: "🎯 Елементи", placeholder_new: "Новий варіант...",
                 btn_save: "← ЗБЕРЕГТИ", settings_title: "НАЛАШТУВАННЯ", tab_templates: "🎨 Шаблони", tab_game: "🎮 Колесо", tab_visuals: "✨ Вигляд", tab_physics: "🌀 Фізика", tab_audio: "🔊 Звук",
                 tpl_space: "Космос", tpl_space_desc: "Темна матерія та зірки", tpl_sunset: "Захід Сонця", tpl_sunset_desc: "Теплі кольори", tpl_casino: "Казино", tpl_casino_desc: "Золото, флет стиль", tpl_matrix: "Хакер", tpl_matrix_desc: "Матриця, зелений неон", tpl_sakura: "Сакура", tpl_sakura_desc: "Аніме стиль, рожевий колір", tpl_cyberpunk: "Кіберпанк", tpl_cyberpunk_desc: "Оригінальний неоновий дизайн", tpl_opt: "Оптимизований", tpl_opt_desc: "Без ефектів, високий FPS",
-                tpl_nature: "Природа", tpl_nature_desc: "Спокійні лісові кольори", tpl_fire: "Вогодь", tpl_fire_desc: "Палаючі градієнти", tpl_ice: "Лід", tpl_ice_desc: "Холодний неон та сніг",
+                tpl_nature: "Природа", tpl_nature_desc: "Спокійні лісові кольори", tpl_fire: "Вогонь", tpl_fire_desc: "Палаючі градієнти", tpl_ice: "Лід", tpl_ice_desc: "Холодний неон та сніг",
                 set_elimination: "Режим на вибування", set_elimination_desc: "Переможець видаляється зі списку", set_mystery: "Режим 'Інтрига' (Mystery)", set_mystery_desc: "Приховує текст під час обертання", set_time: "Час обертання:", sec: "сек",
                 set_menu_layout: "Стиль меню налаштувань:", opt_ml_tabs: "Вкладки (Кнопки)", opt_ml_acc: "Списки (Акордеон)",
-                set_theme: "Глобальна Тема:", opt_th_cyber: "Кіберпанк (Неон)", opt_th_matrix: "Матриця (Зелений)", opt_th_sakura: "Сакура (Рожевий)", opt_th_blood: "Кривавий Місяць", opt_th_ocean: "Океан (Синій)", opt_th_gold: "Золотий Люкс", opt_th_vapor: "Vaporwave (80-ті)", opt_th_dark: "Темна Матерія", opt_th_sunset: "Захід Сонця", opt_th_ice: "Лід (Блакитний)", opt_th_fire: "Вогодь (Помаранчевий)", opt_th_nature: "Ліс (Зелений)", opt_th_custom: "🎨 СВІЙ ДИЗАЙН",
+                set_theme: "Глобальна Тема:", opt_th_cyber: "Кіберпанк (Неон)", opt_th_matrix: "Матриця (Зелений)", opt_th_sakura: "Сакура (Рожевий)", opt_th_blood: "Кривавий Місяць", opt_th_ocean: "Океан (Синій)", opt_th_gold: "Золотий Люкс", opt_th_vapor: "Vaporwave (80-ті)", opt_th_dark: "Темна Матерія", opt_th_sunset: "Захід Сонця", opt_th_ice: "Лід (Блакитний)", opt_th_fire: "Вогонь (Помаранчевий)", opt_th_nature: "Ліс (Зелений)", opt_th_custom: "🎨 СВІЙ ДИЗАЙН",
                 col_bg1: "Фон (Центр)", col_bg2: "Фон (Края)", col_ac1: "Акцент 1 (Колесо)", col_ac2: "Акцент 2 (Кнопки)",
                 set_cursor: "Курсор миші:", opt_cur_def: "Стандартний", opt_cur_cross: "Приціл", opt_cur_sword: "Неоновий Меч 🗡️", opt_cur_wand: "Магічна Паличка 🪄", opt_cur_kunai: "Кунай 🗡️", opt_cur_rocket: "Ракета 🚀", opt_cur_pizza: "Піца 🍕", opt_cur_crown: "Корона 👑", opt_cur_ghost: "Привид 👻",
                 set_clickfx: "Ефект кліку:", opt_fx_rip: "Неоновий Пульс", opt_fx_spark: "Іскри", opt_fx_hearts: "Сердечка 💖", opt_fx_skulls: "Черепи 💀", opt_fx_money: "Монетки 💰", opt_fx_none: "Вимкнути",
@@ -945,6 +961,7 @@
                 setTimeout(drawWheel, 100);
             }
             if(viewId === 'view-dice') {
+                warmUpBongo();
                 renderDice();
                 renderDicePalette();
             }
@@ -1302,7 +1319,7 @@
         window.clearItems = function() { wheelItems = []; wheelItems.push("ПУСТО"); winnerIndexGlobal = -1; renderList(); playUIBeat(); }
         window.clearHistory = function(type) { 
             if(type === 'wheel') { wheelHistory = []; localStorage.removeItem('megaWheelHistory_V6'); renderHistory('wheel'); }
-            else { diceHistory = []; localStorage.removeItem('megaDiceHistory_V6'); renderHistory('dice'); }
+            else { diceHistory = []; localStorage.removeItem('megaDiceHistory_V6'); renderHistory('dice'); resetDiceStats(); }
             playUIBeat(); 
         }
 
@@ -1475,7 +1492,7 @@
             row.style.display = 'flex';
             row.innerHTML = '';
             
-            // Запит на сервер (як у oooo.html)
+            // Запит на сервер (з таймаутом — не зависає на холодному старті)
             let serverData;
             try {
                 let n = await safeBongoFetch(BONGO_SERVER + "/mega-roll?count=" + cfg.diceCount + "&sid=" + bongoSid);
@@ -1536,7 +1553,7 @@
             
             // Add to history
             const resNames = results.map(r => `<span style="color:${r.hex}">${dict[currentLang].colors[r.name]}</span>`).join(', ');
-            addToHistory('dice', resNames);
+            addToHistory('dice', resNames); recordDiceStats(results);
         }
 
         function landMegaDice(i, colorObj) {
@@ -1633,7 +1650,14 @@
             document.getElementById('roll-btn').disabled = true;
             document.getElementById('btn-mega-roll').disabled = true;
 
-            // Запит на сервер (як у oooo.html)
+            // Кубики починають крутитись ОДРАЗУ, не чекаючи відповіді сервера
+            for(let i=0; i<cfg.diceCount; i++) {
+                const c = document.getElementById(`cube-${i}`);
+                if(c) c.classList.add('rolling');
+            }
+            playTickSound();
+
+            // Запит на сервер (з таймаутом — не зависає на холодному старті)
             let serverData;
             try {
                 let n = await safeBongoFetch(BONGO_SERVER + "/roll?count=" + cfg.diceCount + "&sid=" + bongoSid);
@@ -1681,7 +1705,7 @@
                                 </div>
                             `).join('');
                             const resNames = results.map(r => `<span style="color:${r.hex}">${dict[currentLang].colors[r.name]}</span>`).join(', ');
-                            addToHistory('dice', resNames);
+                            addToHistory('dice', resNames); recordDiceStats(results);
                             
                             // Відкриваємо модалку
                             document.getElementById('modal-title').innerText = dict[currentLang]['modal_win'];
@@ -1702,6 +1726,7 @@
 
         // Секретна палітра кольорів кубиків (Ізгой-колір)
         function renderDicePalette() {
+            renderDiceStats();
             const pal = document.getElementById('secret-dice-palette');
             if(!pal) return;
             pal.innerHTML = '';
@@ -1743,6 +1768,42 @@
                 pal.appendChild(dot);
             });
         }
+
+        // ========================================================
+        // СТАТИСТИКА КОЛЬОРІВ ТА ГАРЯЧІ КЛАВІШІ
+        // ========================================================
+        let diceStats = JSON.parse(localStorage.getItem('megaDiceStats_V6')) || {};
+
+        function renderDiceStats() {
+            const el = document.getElementById('dice-stats'); if (!el) return;
+            el.innerHTML = diceColors.map(c =>
+                `<span class="dice-stat"><i style="background:${c.hex}"></i>${diceStats[c.id] || 0}</span>`).join('');
+        }
+        function recordDiceStats(results) {
+            results.forEach(r => { diceStats[r.id] = (diceStats[r.id] || 0) + 1; });
+            localStorage.setItem('megaDiceStats_V6', JSON.stringify(diceStats));
+            renderDiceStats();
+        }
+        function resetDiceStats() {
+            diceStats = {}; localStorage.removeItem('megaDiceStats_V6'); renderDiceStats();
+        }
+
+        // Пробіл: крутити колесо / кидати кубики / закрити вікно
+        document.addEventListener('keydown', e => {
+            if (e.code !== 'Space') return;
+            const tag = e.target.tagName;
+            if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+            e.preventDefault();
+            if (document.activeElement) document.activeElement.blur();
+
+            if (modal.classList.contains('active')) { closeModal(); return; }
+            if (document.getElementById('view-game').classList.contains('active')) {
+                if (!spinBtn.disabled) startSpin(false);
+            } else if (document.getElementById('view-dice').classList.contains('active')) {
+                if (document.getElementById('mega-actions').style.display === 'block') closeMega();
+                else if (!document.getElementById('roll-btn').disabled) document.getElementById('roll-btn').click();
+            }
+        });
 
         // ========================================================
         // СПІЛЬНІ МОДАЛКИ ТА ЗВУКИ
